@@ -1,0 +1,12 @@
+{
+  "--install --add-users` from a sites folder (dev, test, sandboxes, demos):": "--install --add-users` من مجلد مواقع (dev وtest وsandboxes وdemos):",
+  "\"` runs the system's console in the web container,": "\"` يشغّل أداة سطر الأوامر للنظام في حاوية الويب،",
+  "` says what the site is; `--run \"": "` يعرض ما هو الموقع؛ `--run \"",
+  "` sets up webship-js with the service desk step pack; `--run` runs the suite.": "` يُعدّ webship-js مع حزمة خطوات مكتب الخدمة؛ و`--run` يشغّل مجموعة الاختبارات.",
+  "`bash cmd-glpi-project.sh": "`bash cmd-glpi-project.sh",
+  "`bash cmd-tools-glpi-console.sh": "`bash cmd-tools-glpi-console.sh",
+  "`bash cmd-tools-testing.sh": "`bash cmd-tools-testing.sh",
+  "in a DDEV project of type php served by nginx (PHP 8.3, MariaDB 10.11, each container capped at 1 GB) at https://": "في مشروع DDEV من النوع php يخدمه nginx (PHP 8.3 وMariaDB 10.11، وكل حاوية محدودة بـ 1 GB) على https://",
+  "GLPI": "GLPI",
+  "A builder for service desk sites of GLPI (its release, with the test data and the default accounts), and its console tool": "منشئ لمواقع مكتب الخدمة بنظام GLPI (إصداره، مع بيانات الاختبار والحسابات الافتراضية)، وأداة سطر الأوامر الخاصة به"
+}

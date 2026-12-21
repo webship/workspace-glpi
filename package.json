@@ -1,0 +1,111 @@
+{
+  "name": "@webship.co/workspace-glpi",
+  "version": "1.0.0",
+  "description": "GLPI for Webship Workspace: the builder (`cmd-glpi-project.sh`, a service desk and asset manager site from its release archive installed with its own command-line installer, and with --install the test data of the step pack: a group, ticket categories, two made-up computers, a ticket and an FAQ article) and the console tool that runs in its container in every sites folder, the default accounts in their profiles, the service desk step pack wired into the testing setup, and its AI items in their folders: two agents, a skill, a command and two prompts.",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
+  "license": "ISC",
+  "funding": {
+    "type": "individual",
+    "url": "https://webship.co/sponsor"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/webship/workspace-glpi.git"
+  },
+  "files": [
+    "dist/src",
+    "ai",
+    "commands",
+    "features",
+    "scripts",
+    "testing",
+    "README.md",
+    "i18n",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepare": "npm run build",
+    "test": "npm run build && node --test dist/tests/*.test.js",
+    "lint": "tsc -p tsconfig.json --noEmit",
+    "i18n": "node ${WORKSPACE_APP:-node_modules/@webship.co/workspace/core/workspace-app}/i18n-extract.mts --dir ."
+  },
+  "workspacePlugin": {
+    "name": "glpi",
+    "label": "GLPI",
+    "summary": "A builder for service desk sites of GLPI (its release, with the test data and the default accounts), and its console tool",
+    "needs": [
+      [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "ai-agents",
+      "ai-skills",
+      "ai-commands",
+      "ai-prompts"
+    ],
+    "commands": {
+      "types": [
+        "sites"
+      ],
+      "workspaces": [
+        "dev",
+        "test",
+        "sandboxes",
+        "demos"
+      ],
+      "files": [
+        "commands/cmd-glpi-project.sh",
+        "commands/cmd-tools-glpi-console.sh"
+      ]
+    },
+    "scripts": {
+      "functions": [
+        "scripts/functions/fun-glpi.sh"
+      ],
+      "args": [
+        "scripts/args/arg-glpi.sh",
+        "scripts/args/arg-glpi-console.sh"
+      ],
+      "machine": [
+        "testing/site.feature"
+      ]
+    },
+    "ai": {
+      "agents": [
+        "ai/agents/glpi-site-builder.md",
+        "ai/agents/glpi-tester.md"
+      ],
+      "skills": [
+        "ai/skills/glpi-scenarios"
+      ],
+      "commands": [
+        "ai/commands/glpi-test.md"
+      ],
+      "prompts": [
+        "ai/prompts/glpi-build-and-test.md",
+        "ai/prompts/glpi-scenarios-for-an-area.md"
+      ]
+    },
+    "features": [
+      "features/glpi.feature"
+    ],
+    "translations": {
+      "ar": "i18n/ar.json"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@webship.co/workspace-plugin-api": "^1.0.16",
+    "typescript": "^5.9.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}
