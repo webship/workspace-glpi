@@ -5,7 +5,7 @@ parser.add_argument('PROJECT_NAME',
                     help='The service desk site in this workspace.')
 parser.add_argument('-r', '--run',
                     default="_none_",
-                    help='A console command and its arguments, run in the web container (about, glpi:system:status, cache:clear ...). Example: --run "glpi:system:status"')
+                    help='A console command and its arguments, run in the web container (about, system:status, cache:clear ...). Example: --run "system:status"')
 parser.add_argument('--logs',
                     action='store_true',
                     default=False,

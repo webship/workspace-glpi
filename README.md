@@ -147,7 +147,7 @@ build takes a few minutes (the archive, about 115 MB, then the installer).
 
 ```bash
 bash cmd-tools-glpi-console.sh glpisite                                  # release, address, accounts
-bash cmd-tools-glpi-console.sh glpisite --run "glpi:system:status"       # a console command in the web container
+bash cmd-tools-glpi-console.sh glpisite --run "system:status"       # a console command in the web container
 bash cmd-tools-glpi-console.sh glpisite --run "cache:clear"
 bash cmd-tools-glpi-console.sh glpisite --logs                           # the end of the site's PHP error log
 bash cmd-tools-glpi-console.sh glpisite --counts                         # the users, computers, tickets, articles … it holds

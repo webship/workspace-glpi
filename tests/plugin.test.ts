@@ -76,9 +76,9 @@ test('the functions carry the names the core\'s tools look for, and build the si
 });
 
 test('the help of --run shows a console command', () => {
-  assert.match(read('scripts/args/arg-glpi-console.sh'), /Example: --run "glpi:system:status"/);
-  assert.ok(read('README.md').includes('--run "glpi:system:status"'), 'the README shows it');
-  assert.ok(read('ai/agents/glpi-site-builder.md').includes('--run "glpi:system:status"'), 'the site-builder agent shows it');
+  assert.match(read('scripts/args/arg-glpi-console.sh'), /Example: --run "system:status"/);
+  assert.ok(read('README.md').includes('--run "system:status"'), 'the README shows it');
+  assert.ok(read('ai/agents/glpi-site-builder.md').includes('--run "system:status"'), 'the site-builder agent shows it');
 });
 
 test('each agent is a definition the AI Agents folder can list: named after its file, described, on the fable model', () => {

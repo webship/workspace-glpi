@@ -50,7 +50,7 @@ A project of the same name is deleted first, with its database.
 
 ```bash
 bash cmd-tools-glpi-console.sh mydesk                                   # what the site is: release, address, accounts
-bash cmd-tools-glpi-console.sh mydesk --run "glpi:system:status"        # a console command in the web container
+bash cmd-tools-glpi-console.sh mydesk --run "system:status"        # a console command in the web container
 bash cmd-tools-glpi-console.sh mydesk --run "cache:clear"
 bash cmd-tools-glpi-console.sh mydesk --logs                            # the end of the site's PHP error log
 bash cmd-tools-glpi-console.sh mydesk --counts                          # the users, computers, tickets, articles … it holds

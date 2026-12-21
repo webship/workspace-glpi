@@ -132,9 +132,9 @@ test('the console tool refuses what is not a console command', () => {
   const bad = bash('trim_project_name() { : ; } ; glpi_console_tool', { ...env, RUN: '; rm -rf /' });
   assert.notStrictEqual(bad.status, 0);
   assert.match(bad.stdout, /--run takes a console command/);
-  const good = bash('trim_project_name() { : ; } ; glpi_console_tool', { ...env, RUN: 'glpi:system:status --format=json' });
+  const good = bash('trim_project_name() { : ; } ; glpi_console_tool', { ...env, RUN: 'system:status --format=json' });
   assert.strictEqual(good.status, 0, good.stderr + good.stdout);
-  assert.match(fs.readFileSync(log, 'utf8'), /ddev exec php bin\/console glpi:system:status --format=json/);
+  assert.match(fs.readFileSync(log, 'utf8'), /ddev exec php bin\/console system:status --format=json/);
 });
 
 test('the testing hook adds the pack, the tags, the browser messages and the users registry, once', () => {

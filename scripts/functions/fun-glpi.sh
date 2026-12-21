@@ -332,7 +332,7 @@ function glpi_console_tool() {
 
   if [ ! "${RUN}" == '_none_' ] ; then
     if ! [[ "${RUN}" =~ ^[a-z][A-Za-z0-9:_-]*( .*)?$ ]] ; then
-      echo "--run takes a console command and its arguments (about, glpi:system:status, cache:clear …), not ${RUN}." ;
+      echo "--run takes a console command and its arguments (about, system:status, cache:clear …), not ${RUN}." ;
       exit 1 ;
     fi
     ddev exec "php bin/console ${RUN}" < /dev/null ;
