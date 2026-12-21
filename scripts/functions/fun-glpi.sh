@@ -97,15 +97,64 @@ INIEOF
 }
 
 # Every address to public/index.php, the system's one entry point (its pages under /front/*.php are routes, not
-# files): DDEV's web server config, which the first start writes, taken over (no "#ddev-generated" line) and
-# changed in two places.
+# files): DDEV's web server config, taken over (no "#ddev-generated" line) and written whole, before the first start,
+# so it is the same on every DDEV version.
 function glpi_write_nginx_config() {
-  local conf="$1/.ddev/nginx_full/nginx-site.conf" ;
-  [ -f "${conf}" ] || { echo "DDEV wrote no ${conf}." ; return 1 ; } ;
-  sed -i -e '/^#ddev-generated/d' \
-    -e 's|try_files $uri $uri/ /index.php?$query_string;|try_files $uri /index.php$is_args$args;|' \
-    -e 's|location ~ \\.php$ {|location ~ ^/index\\.php$ {|' "${conf}" ;
-  grep -qF 'location ~ ^/index\.php$ {' "${conf}" || { echo "The web server config of DDEV has changed: ${conf} was not taken over." ; return 1 ; } ;
+  mkdir -p "$1/.ddev/nginx_full" || return 1 ;
+  cat > "$1/.ddev/nginx_full/nginx-site.conf" <<'NGINX'
+# The web server config of the GLPI site, taken over from DDEV (no generated-file line, so DDEV keeps it as it is).
+# Every address goes to public/index.php, the application's one entry point: its pages under /front/*.php are routes,
+# not files.
+server {
+    listen 80 default_server;
+    listen 443 ssl default_server;
+    root /var/www/html/public;
+    ssl_certificate /etc/ssl/certs/master.crt;
+    ssl_certificate_key /etc/ssl/certs/master.key;
+    include /etc/nginx/monitoring.conf;
+    index index.php /ddev-webserver-403-error;
+    sendfile off;
+    error_log /dev/stdout info;
+    access_log /var/log/nginx/access.log;
+
+    location / {
+        absolute_redirect off;
+        try_files $uri /index.php$is_args$args;
+    }
+
+    location = /favicon.ico {
+        access_log off;
+        log_not_found off;
+    }
+
+    location ~ ^/index\.php$ {
+        try_files $uri =404;
+        fastcgi_split_path_info ^(.+\.php)(/.+)$;
+        fastcgi_pass unix:/run/php/php-fpm.sock;
+        fastcgi_buffers 16 16k;
+        fastcgi_buffer_size 32k;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param SCRIPT_NAME $fastcgi_script_name;
+        fastcgi_index index.php;
+        include fastcgi_params;
+        fastcgi_intercept_errors off;
+        fastcgi_read_timeout 10m;
+        fastcgi_param SERVER_NAME $host;
+        fastcgi_param HTTPS $fcgi_https;
+    }
+
+    location ~* /\.(?!well-known\/) {
+        deny all;
+    }
+
+    location ~* (?:\.(?:bak|conf|dist|fla|in[ci]|log|psd|sh|sql|sw[op])|~)$ {
+        deny all;
+    }
+
+    include /etc/nginx/common.d/*.conf;
+    include /mnt/ddev_config/nginx/*.conf;
+}
+NGINX
 }
 
 # The test data tool of the step pack (site/tools/webship-test-setup.php), into the root of the site: from the tarball
@@ -182,10 +231,8 @@ function glpi_build() {
   ddev config --project-type=php --docroot=public --project-name=${PROJECT_NAME} --php-version=8.3 \
     --webserver-type=nginx-fpm --database=mariadb:10.11 --nodejs-version=$(ddev_nodejs_version) < /dev/null || exit 1 ;
   glpi_write_ddev_config "${project_path}" "${version}" "${install}" || exit 1 ;
-  ddev_up start -y < /dev/null || exit 1 ;
-  # The first start writes DDEV's web server config; taken over, the project starts again with it.
   glpi_write_nginx_config "${project_path}" || exit 1 ;
-  ddev_up restart < /dev/null || exit 1 ;
+  ddev_up start -y < /dev/null || exit 1 ;
 
   # The release archive (the code, its libraries and its built assets), fetched and unpacked in the web container.
   echo "The release ${version}, from its release archive." ;
