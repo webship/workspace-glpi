@@ -223,16 +223,16 @@ function glpi_build() {
   cd ${WORKSPACE_ROOT}/${doc_name} || exit 1 ;
 
   # A project of the same name goes first, with its containers and volumes.
-  drop_database ;
+  glpi_ddev_locked drop_database ;
   rm -rf "${PROJECT_NAME}" ;
   mkdir -p "${PROJECT_NAME}" ;
   cd "${project_path}" || exit 1 ;
 
-  ddev config --project-type=php --docroot=public --project-name=${PROJECT_NAME} --php-version=8.3 \
+  glpi_ddev_locked ddev config --project-type=php --docroot=public --project-name=${PROJECT_NAME} --php-version=8.3 \
     --webserver-type=nginx-fpm --database=mariadb:10.11 --nodejs-version=$(ddev_nodejs_version) < /dev/null || exit 1 ;
   glpi_write_ddev_config "${project_path}" "${version}" "${install}" || exit 1 ;
   glpi_write_nginx_config "${project_path}" || exit 1 ;
-  ddev_up start -y < /dev/null || exit 1 ;
+  glpi_ddev_locked ddev_up start -y < /dev/null || exit 1 ;
 
   # The release archive (the code, its libraries and its built assets), fetched and unpacked in the web container.
   echo "The release ${version}, from its release archive." ;
@@ -289,7 +289,7 @@ function add_glpi_users() {
   done
   local status=0 password="user_${users[0]}_password" ;
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || status=1 ;
+    glpi_ddev_locked ddev start -y < /dev/null || status=1 ;
   fi
   glpi_test_tool users "${!password}" || status=1 ;
   cd ${WORKSPACE_ROOT}/${doc_name};
@@ -313,7 +313,7 @@ function cancel_glpi_users() {
   done
   local status=0 ;
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || status=1 ;
+    glpi_ddev_locked ddev start -y < /dev/null || status=1 ;
   fi
   glpi_test_tool cancel || status=1 ;
   cd ${WORKSPACE_ROOT}/${doc_name};
@@ -327,7 +327,7 @@ function glpi_console_tool() {
   glpi_enter_project || exit 1 ;
 
   if ! ddev describe -j 2>/dev/null | grep -q '"status":"running"' ; then
-    ddev start -y < /dev/null || exit 1 ;
+    glpi_ddev_locked ddev start -y < /dev/null || exit 1 ;
   fi
 
   if [ ! "${RUN}" == '_none_' ] ; then
@@ -492,4 +492,30 @@ PYEOF
   else
     echo "  ${PROJECT_NAME:-the site} has not the test data (built without --install): tests/features/site.feature needs it." ;
   fi
+}
+
+# One ddev config, start, restart or delete at a time on this machine: each one can recreate DDEV's shared router,
+# and two at once can leave it removed, taking every *.ddev.site address down. The lock is the one the dashboard and
+# the core's ddev wrapper hold (WORKSPACE_DDEV_LOCK names another file); a caller that holds it already says so with
+# DDEV_ROUTER_LOCK_HELD, and then it is not taken again. The wait for it is plugin_glpi_lock_wait seconds
+# (core/config/plugin.glpi.settings.yml, 1800 by default). With no flock on the machine the command runs as before.
+function glpi_ddev_locked() {
+  local lock="${WORKSPACE_DDEV_LOCK:-${WORKSPACE_ROOT}/.ddev-router.lock}" wait="${plugin_glpi_lock_wait:-1800}" fd rc ;
+  [[ "${wait}" =~ ^[0-9]+$ ]] || wait=1800 ;
+  if [ -n "${DDEV_ROUTER_LOCK_HELD:-}" ] || ! command -v flock > /dev/null 2>&1 || ! { exec {fd}>> "${lock}" ; } 2> /dev/null ; then
+    "$@" ;
+    return $? ;
+  fi
+  if ! flock -x -n "${fd}" ; then
+    echo "Waiting for another ddev config or start on this machine to finish (${lock})." ;
+    if ! flock -x -w "${wait}" "${fd}" ; then
+      exec {fd}>&- ;
+      echo "The ddev lock ${lock} was not free after ${wait} s." ;
+      return 1 ;
+    fi
+  fi
+  ( exec {fd}>&- ; export DDEV_ROUTER_LOCK_HELD=1 ; "$@" ) ;
+  rc=$? ;
+  exec {fd}>&- ;
+  return ${rc} ;
 }
