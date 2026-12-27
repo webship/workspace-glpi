@@ -143,6 +143,11 @@ bash cmd-glpi-project.sh glpibare                                               
 The site answers at `https://glpisite.ddev.site`. A project of the same name is deleted first, with its database. A
 build takes a few minutes (the archive, about 115 MB, then the installer).
 
+`ddev config`, `ddev start` and the delete before a build run one at a time on the machine: the builder and its tool
+hold the lock the dashboard and the core's ddev wrapper hold (`.ddev-router.lock` in the workspace folder;
+`WORKSPACE_DDEV_LOCK` names another file), so two builds never recreate DDEV's router at once. `lock_wait` in
+`core/config/plugin.glpi.settings.yml` (optional) is how many seconds it waits for the lock, 1800 by default.
+
 ### Work on a site
 
 ```bash
